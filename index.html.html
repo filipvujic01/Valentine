@@ -1,0 +1,290 @@
+<!doctype html>
+<html lang="bs">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Will you be my Valentine?</title>
+
+  <!-- Ronaldo VAR GIF (Tenor) -->
+  <link rel="preload" as="image" href="https://media1.tenor.com/m/Jol0FFfU7C4AAAAd/bemy-valentine.gif">
+
+  <style>
+    :root{
+      --bg1:#d6a1a7;
+      --bg2:#ce495b;
+      --card:#ffffffcc;
+      --text:#1f1f1f;
+      --shadow: 0 18px 60px rgba(0,0,0,.18);
+      --radius: 22px;
+    }
+    *{ box-sizing:border-box; }
+    body{
+      margin:0;
+      min-height:100vh;
+      display:grid;
+      place-items:center;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, sans-serif;
+      color:var(--text);
+      background: radial-gradient(circle at 20% 20%, var(--bg1), transparent 55%),
+                  radial-gradient(circle at 80% 30%, var(--bg2), transparent 55%),
+                  linear-gradient(135deg, #fff0f3, #e62051);
+      overflow:hidden;
+      padding: 18px;
+    }
+    .card{
+      width: min(520px, 94vw);
+      background: var(--card);
+      border: 1px solid rgba(255,255,255,.55);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 26px 22px 20px;
+      text-align:center;
+      position:relative;
+    }
+    h1{
+      margin: 0 0 10px;
+      font-size: clamp(24px, 4vw, 34px);
+      line-height: 1.15;
+    }
+    .sub{
+      margin: 0;
+      opacity:.85;
+      font-size: 15px;
+    }
+
+    #button-area{
+      margin: 22px auto 10px;
+      width: min(420px, 92vw);
+      height: 150px;
+      position: relative;
+      border-radius: 16px;
+      border: 1px dashed rgba(0,0,0,.15);
+      background: rgba(255,255,255,.35);
+      overflow: hidden;
+      user-select:none;
+      touch-action: none;
+    }
+
+    button{
+      appearance:none;
+      border:0;
+      padding: 12px 18px;
+      font-size: 16px;
+      border-radius: 999px;
+      cursor: pointer;
+      box-shadow: 0 10px 25px rgba(0,0,0,.12);
+      transition: transform .08s ease, filter .15s ease, opacity .2s ease;
+      font-weight: 650;
+      letter-spacing: .2px;
+    }
+    button:active{ transform: scale(.98); }
+
+    #yes{
+      position:absolute;
+      left: 12px;
+      top: 12px;
+      background: #22c55e;
+      color: white;
+    }
+    #yes:hover{ filter: brightness(1.05); }
+
+    #no{
+      position:absolute;
+      right: 12px;
+      top: 12px;
+      background: #ef4444;
+      color: white;
+      transition: left .09s ease, top .09s ease, transform .08s ease, opacity .2s ease;
+    }
+
+    .result{
+      margin-top: 10px;
+      font-size: 18px;
+      font-weight: 650;
+    }
+    .hidden{ display:none; }
+
+    .footer{
+      margin-top: 8px;
+      font-size: 12px;
+      opacity: .65;
+    }
+
+    /* GIF container */
+    #gif-wrap{
+      margin: 14px auto 0;
+      width: min(420px, 92vw);
+    }
+    #gif-wrap img{
+      width: 100%;
+      height: auto;
+      border-radius: 16px;
+      box-shadow: 0 14px 35px rgba(0,0,0,.16);
+      border: 1px solid rgba(255,255,255,.65);
+      background: rgba(255,255,255,.35);
+      display:block;
+    }
+
+    /* plutajuća srca kad klikne Yes */
+    .heart{
+      position: fixed;
+      bottom: -24px;
+      left: 50vw;
+      transform: translateX(-50%);
+      pointer-events: none;
+      animation: floatUp linear forwards;
+      filter: drop-shadow(0 10px 12px rgba(0,0,0,.15));
+    }
+    @keyframes floatUp{
+      0%{ transform: translateX(-50%) translateY(0) scale(1); opacity: 0; }
+      10%{ opacity: 1; }
+      100%{ transform: translateX(-50%) translateY(-110vh) scale(1.1); opacity: 0; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="card">
+    <h1>Sakiii breee<br>Will you be my Valentine? 💘</h1>
+    <p class="sub">Samo klikni <b>YES</b> 😇</p>
+
+    <div id="button-area" aria-label="Valentine choice area">
+      <button id="yes" type="button">Yes</button>
+      <button id="no" type="button">No</button>
+    </div>
+
+    <div id="result" class="result hidden"></div>
+
+    <!-- Ronaldo GIF (sakriven dok ne klikne Yes) -->
+    <div id="gif-wrap" class="hidden">
+      <img
+        id="ronaldo-gif"
+        alt="Ronaldo slavi nakon VAR odluke"
+        src="https://media1.tenor.com/m/4rQL397zcLMAAAAd/ronaldo-var.gif"
+      />
+    </div>
+
+    <div class="footer">PS: “No” ne mozes da prtisnes logyy😅</div>
+  </div>
+
+  <script>
+    (() => {
+      const area = document.getElementById('button-area');
+      const noBtn = document.getElementById('no');
+      const yesBtn = document.getElementById('yes');
+      const result = document.getElementById('result');
+
+      const gifWrap = document.getElementById('gif-wrap');
+      const ronaldoGif = document.getElementById('ronaldo-gif');
+
+      let lastMove = 0;
+
+      function placeNoInitially() {
+        requestAnimationFrame(() => {
+          const x = Math.max(0, area.clientWidth - noBtn.offsetWidth - 12);
+          noBtn.style.left = `${x}px`;
+          noBtn.style.top = `12px`;
+          noBtn.style.right = 'auto';
+        });
+      }
+
+      function moveNo() {
+        const now = Date.now();
+        if (now - lastMove < 90) return;
+        lastMove = now;
+
+        const areaRect = area.getBoundingClientRect();
+        const btnW = noBtn.offsetWidth;
+        const btnH = noBtn.offsetHeight;
+
+        const pad = 10;
+        const maxX = Math.max(pad, areaRect.width - btnW - pad);
+        const maxY = Math.max(pad, areaRect.height - btnH - pad);
+
+        const yesRect = yesBtn.getBoundingClientRect();
+        const yesX = yesRect.left - areaRect.left;
+        const yesY = yesRect.top - areaRect.top;
+
+        for (let i = 0; i < 12; i++) {
+          const x = pad + Math.random() * (maxX - pad);
+          const y = pad + Math.random() * (maxY - pad);
+
+          const dist = Math.hypot(x - yesX, y - yesY);
+          if (dist > 130) {
+            noBtn.style.left = `${x}px`;
+            noBtn.style.top = `${y}px`;
+            noBtn.style.right = 'auto';
+            return;
+          }
+        }
+
+        noBtn.style.left = `${pad}px`;
+        noBtn.style.top = `${maxY}px`;
+        noBtn.style.right = 'auto';
+      }
+
+      function maybeMoveOnProximity(e) {
+        const rect = noBtn.getBoundingClientRect();
+        const cx = rect.left + rect.width / 2;
+        const cy = rect.top + rect.height / 2;
+
+        const x = e.clientX ?? 0;
+        const y = e.clientY ?? 0;
+
+        const dist = Math.hypot(x - cx, y - cy);
+        if (dist < 140) moveNo();
+      }
+
+      area.addEventListener('pointermove', maybeMoveOnProximity);
+
+      noBtn.addEventListener('pointerenter', moveNo);
+      noBtn.addEventListener('pointerdown', (e) => { e.preventDefault(); moveNo(); });
+      noBtn.addEventListener('mouseenter', moveNo);
+      noBtn.addEventListener('touchstart', (e) => { e.preventDefault(); moveNo(); }, { passive: false });
+      noBtn.addEventListener('focus', moveNo);
+      noBtn.addEventListener('click', (e) => { e.preventDefault(); moveNo(); });
+
+      yesBtn.addEventListener('click', () => {
+        result.classList.remove('hidden');
+        result.innerHTML = `TOO BREEEEE MISOOOOOO! <br>✅ Ronaldo je provjerio... rekla siii <b>YES</b> 💖 <br> Vodim te na veceru, misooo, vuv juu bre💖`;
+
+        // Prikaži GIF
+        gifWrap.classList.remove('hidden');
+
+        // Restart GIF-a (da krene od početka kad se pojavi)
+        const src = ronaldoGif.src;
+        ronaldoGif.src = '';
+        ronaldoGif.src = src;
+
+        // ugasi “bježanje” i učini dugmad neaktivnim
+        area.removeEventListener('pointermove', maybeMoveOnProximity);
+        noBtn.disabled = true;
+        noBtn.style.opacity = '0.5';
+        yesBtn.disabled = true;
+        yesBtn.style.opacity = '0.9';
+
+        // ostaje animacija srca
+        launchHearts();
+      });
+
+      function launchHearts() {
+        const hearts = ['💗','💖','💘','💝','💕'];
+        for (let i = 0; i < 20; i++) {
+          const s = document.createElement('span');
+          s.className = 'heart';
+          s.textContent = hearts[Math.floor(Math.random() * hearts.length)];
+          s.style.left = (Math.random() * 100) + 'vw';
+          s.style.animationDuration = (2.2 + Math.random() * 2.2) + 's';
+          s.style.fontSize = (18 + Math.random() * 26) + 'px';
+          document.body.appendChild(s);
+          s.addEventListener('animationend', () => s.remove());
+        }
+      }
+
+      window.addEventListener('resize', placeNoInitially);
+      placeNoInitially();
+    })();
+  </script>
+</body>
+</html>
